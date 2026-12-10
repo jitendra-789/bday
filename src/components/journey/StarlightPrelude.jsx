@@ -17,13 +17,13 @@ const segmentDistance=(x,y,[ax,ay],[bx,by])=>{
   return Math.hypot(x-ax-dx*t,y-ay-dy*t);
 };
 
-export default function StarlightPrelude({leaving,onEnter,moonRef,blocked,saved,onResume,hasFilm,filmView,onRecord}) {
+export default function StarlightPrelude({leaving,onEnter,moonRef,blocked,saved,onResume,filmView,onRecord}) {
   const [lights,setLights]=useState([]);
   const gathered=useRef([]),map=useRef(null),stroke=useRef(null),entering=useRef(false);
   const liveThread=useRef(null),title=useRef(null);
   const muted=useSyncExternalStore(subscribeMute,getMuted);
   const complete=lights.length===points.length;
-  const offerCamera=!hasFilm&&!cameraUnavailable();
+  const offerCamera=!cameraUnavailable();
   useEffect(()=>{title.current?.focus({preventScroll:true});},[]);
   useNightCue(!leaving&&!blocked&&lights.length>0&&!complete,`lights-${lights.join("-")}`,C.flow.pacing.firstLight,()=>{
     const i=points.findIndex((_,n)=>!gathered.current.includes(n));
@@ -87,7 +87,8 @@ export default function StarlightPrelude({leaving,onEnter,moonRef,blocked,saved,
           <p>{C.prologue.note}</p>
           <p>{C.prologue.photoHint}</p>
           <div className="prelude-choices">
-            <button className="gold-button" disabled={offerCamera&&(filmView.status!=="idle"||!!filmView.cloudAction)}
+            <button className="gold-button"
+              disabled={offerCamera&&(!["idle","ready"].includes(filmView.status)||!!filmView.cloudAction)}
               onClick={offerCamera?onRecord:enter}>
               {saved?C.savedPlace.restart:C.prologue.skip}<ArrowRight size={13} aria-hidden="true"/>
             </button>

@@ -1,4 +1,4 @@
-// Static copy, keepsake metadata, and letter text.
+import {filmMinutes} from "../utils/filmLimits.js";
 
 /**
  * YOUR KEEPSAKE, IN ONE PLACE
@@ -46,6 +46,25 @@ const keepsakeContent = {
     download: "Download PNG", share: "Save or share", failed: "The card couldn’t be prepared. Try again.",
     retry: "Try again", format: "1080 × 2340 · PNG", quote: "With warmth, always.", // Blank uses the closing of your letter.
     shareError: "Sharing wasn’t available. Use the download link instead.",
+  },
+  film: {
+    start: "Enable camera", waiting: "Waiting for camera permission…",
+    explanation: `Optional: the front camera records until the end, up to ${filmMinutes} minutes. No microphone or screen capture.`,
+    autoUpload: "At the end, the video uploads automatically to private Supabase storage that the gift maker and project admins can access.",
+    controls: "Stop to keep it on this device, or discard it. The player shows the latest video.",
+    recording: "Recording", stop: "Stop recording", discard: "Stop and discard recording", stopShort: "Stop", discardShort: "Discard",
+    insecure: "Camera recording needs an HTTPS link or localhost.",
+    unsupported: "This browser can’t record here. You can still enter.",
+    denied: "Camera access wasn't available. You can enter without it or check the browser’s camera settings.",
+    failed: "The recording couldn’t be saved.", limited: "The recording reached its limit. Your video so far is saved here.",
+    watch: "Open your birthday video", download: "Download video", delete: "Delete from this device",
+    upload: "Upload this video", restore: "Restore latest cloud copy", remove: "Delete latest cloud copy",
+    preparing: "Preparing your video…", uploading: "Uploading your video…", uploaded: "Your private copy is saved.",
+    restored: "Your video is back on this device.", removed: "Latest cloud copy deleted.",
+    temporary: "This browser couldn’t save the video locally. Download it before leaving.",
+    empty: "No video is saved on this device.", deleteError: "The local video couldn’t be deleted.", readError: "The saved video couldn’t be opened.",
+    cloudError: "The cloud request failed. Any local video is unchanged.", exists: "This video already exists in private storage.",
+    noBackup: "No cloud copy was found for this browser.",
   },
   edition: {
     brand: "Nocturne",

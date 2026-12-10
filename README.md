@@ -193,11 +193,12 @@ leaving the page stops capture and never triggers an upload. Closing the
 tab may interrupt the browser before it can save. **Enter without camera**
 never prompts or records.
 
-Camera capture requires HTTPS or localhost and MediaRecorder. The video is
-saved in IndexedDB on the device, or kept for the current visit if browser
-storage is unavailable. At the finale, the player opens automatically for a
-completed recording. The card and Controls let the recipient reopen, download,
-or delete the local video.
+Camera capture requires HTTPS or localhost and MediaRecorder. A new recording
+can be started on each visit; browser permissions can be remembered, but
+recording always requires **Enable camera**. The latest video is saved in
+IndexedDB on the device, or kept for the current visit if browser storage is
+unavailable. At the finale, the player opens automatically. The opening
+screen and card let the recipient reopen, download, or delete the local video.
 
 ### Private Supabase finale upload
 
@@ -213,12 +214,15 @@ automatically.
     authenticated guest identity. Simply visiting, starting a recording,
     or viewing a local video makes no Supabase request.
 2. Apply the SQL migrations in `supabase/migrations/` in filename order in
-    the SQL Editor or with the Supabase CLI. If the first migration is
-    already applied, only apply the new limit migration. They configure the
+    the SQL Editor or with the Supabase CLI. For an already working bucket
+    with the 45 MiB limit, only apply `202612110002_multiple_birthday_films.sql`.
+    Paste the file's contents, not its filename, into the SQL Editor. The migrations configure the
     **private** `nocturne-birthday-films` Storage bucket with a 45 MiB limit and
     MP4/WebM allowlist. Set the project's global Storage file limit to at least 45 MiB.
-    Postgres RLS permits insert, read and delete for the user's one object
-    (`<auth.uid()>/birthday`). No public URLs or overwrite policy. Storage
+    Each upload gets its own filename under `<auth.uid()>/`, so it never
+    overwrites an earlier upload. Postgres RLS permits the user to insert,
+    read and delete their own recordings, including the legacy `birthday` object.
+    No public URLs or overwrite policy. Storage
     manages the file metadata in Postgres; video bytes aren't table columns.
    Check that existing Storage policies don't grant broader access to this
    bucket. Use the project's Auth rate limits and usage limits.
@@ -227,9 +231,10 @@ automatically.
     Never put a secret/service-role key in the frontend. Rebuild and serve on
     HTTPS. The optional SDK is lazy-loaded on a cloud action and excluded from
     offline precaching.
-4. Test a recording through the final card, then find it in **Storage →
-    nocturne-birthday-films** in the dashboard. Also test deleting the local
-    copy, restoring it, and deleting the cloud copy from the same browser.
+4. Test two recordings through the final card in the same browser, then find
+    both in **Storage → nocturne-birthday-films**. The in-app player manages the
+    latest cloud copy it knows about; project admins can manage earlier
+    copies in the dashboard.
     Guests cannot recover their auth session on another device or after
     clearing site data. Downloading the video gives the recipient an independent
     copy.

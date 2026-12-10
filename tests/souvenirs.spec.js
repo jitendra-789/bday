@@ -56,16 +56,18 @@ test("recording starts from the single prelude button and stops at the finale wi
   await cameraFixture(page,"record");await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");
   const opening=page.getByRole("region",{name:C.prologue.noteTitle});
   await expect(opening.locator("button")).toHaveCount(1);
-  await expect(btn(opening,C.prologue.skip)).toHaveClass("gold-button");
+  const start=btn(opening,C.prologue.skip);
+  await expect(start).toHaveClass("gold-button");
   await expect(page.getByText(/camera|recording|\bREC\b/i)).toHaveCount(0);
   expect(await page.evaluate(()=>cameraTest.requests.length)).toBe(0);
-  await btn(opening,C.prologue.skip).click();
+  await start.click();
   await page.waitForFunction(()=>cameraTest.frames>=15);
   expect(await page.evaluate(()=>cameraTest.requests.map(r=>r.audio))).toEqual([false]);
   await expect(page.getByText(/recording|\bREC\b/i)).toHaveCount(0);
   const article=await card(page);
   await expect.poll(()=>page.evaluate(()=>cameraTest.tracks.every(t=>t.readyState==="ended"))).toBe(true);
   await expect(article.getByText(/video|film|recording/i)).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("denying camera or using a non-secure context enters normally without camera UI",async({page})=>{
@@ -78,12 +80,13 @@ test("denying camera or using a non-secure context enters normally without camer
   await expect(page.getByText(/camera|recording/i)).toHaveCount(0);
   await btn(page,C.prologue.skip).click();
   await expect(btn(page,C.theatre.moonAction)).toBeVisible();
+  expect(await page.evaluate(()=>cameraTest.requests.length)).toBe(0);
 });
 
-test("the finale uploads the finished recording to private storage when configured",async({page})=>{
+test("a second visit can record and upload a distinct video with the same guest account",async({page,context})=>{
   const uid="1e81a04e-128a-467d-aaf8-b1e7ec7bc111",now=Math.floor(Date.now()/1000);
   const token=[{alg:"HS256",typ:"JWT"},{sub:uid,exp:now+3600,iat:now,role:"authenticated"}].map(x=>Buffer.from(JSON.stringify(x)).toString("base64url")).join(".")+".Zml4dHVyZQ";
-  const path=`/storage/v1/object/nocturne-birthday-films/${uid}/birthday`,calls=[];
+  const folder=`/storage/v1/object/nocturne-birthday-films/${uid}/`,calls=[],files=new Set();
   let port;
   const server=webServer(async(req,res)=>{
     const chunks=[];for await(const c of req)chunks.push(c);
@@ -96,9 +99,13 @@ test("the finale uploads the finished recording to private storage when configur
       res.end(JSON.stringify({access_token:token,token_type:"bearer",expires_in:3600,refresh_token:"refresh-1",user:{id:uid,aud:"authenticated",role:"authenticated",is_anonymous:true}}));
       return;
     }
-    if(req.url===path&&req.method==="POST"){
+    if(req.url?.startsWith(folder)&&req.method==="POST"){
+      if(req.headers.authorization!==`Bearer ${token}`||files.has(req.url)){
+        res.writeHead(400,{"content-type":"application/json"});res.end(JSON.stringify({message:"Invalid session or duplicate video"}));return;
+      }
+      files.add(req.url);
       res.writeHead(200,{"content-type":"application/json"});
-      res.end(JSON.stringify({Key:`nocturne-birthday-films/${uid}/birthday`,Id:"obj-1"}));
+      res.end(JSON.stringify({Key:req.url.slice("/storage/v1/object/".length),Id:`obj-${files.size}`}));
       return;
     }
     res.writeHead(404);res.end();
@@ -106,21 +113,37 @@ test("the finale uploads the finished recording to private storage when configur
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
   port=server.address().port;
   const dev=await viteServer({
-    server:{port:0,host:"127.0.0.1"},
+    server:{port:0,host:"127.0.0.1",hmr:false},
     define:{"import.meta.env.VITE_SUPABASE_URL":JSON.stringify(`http://127.0.0.1:${port}`),"import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY":JSON.stringify("sb_publishable_test_key")},
   });
   await dev.listen();
   try{
     const address=dev.resolvedUrls.local[0];
-    await cameraFixture(page,"record");await page.emulateMedia({reducedMotion:"reduce"});
-    await page.goto(address);
-    await btn(page,C.prologue.skip).click();
-    await page.waitForFunction(()=>cameraTest.frames>=15);
-    await card(page);
-    await expect.poll(()=>calls.some(c=>c.url===path&&c.method==="POST")).toBe(true);
-    expect(calls.find(c=>c.url===path&&c.method==="POST").size).toBeGreaterThan(0);
+    const visit=async tab=>{
+      await cameraFixture(tab,"record");await tab.emulateMedia({reducedMotion:"reduce"});
+      await tab.goto(address);
+      await expect(tab.getByText(/camera|recording|\bREC\b|birthday video/i)).toHaveCount(0);
+      expect(await tab.evaluate(()=>cameraTest.requests.length)).toBe(0);
+      await btn(tab,C.prologue.skip).click();
+      await tab.waitForFunction(()=>cameraTest.frames>=15);
+      await card(tab);
+      await expect.poll(()=>tab.evaluate(()=>cameraTest.tracks.every(t=>t.readyState==="ended"))).toBe(true);
+      await expect(tab.getByRole("dialog")).toHaveCount(0);
+    };
+    await visit(page);
+    await page.close();
+    const second=await context.newPage();
+    await visit(second);
+    expect(calls.filter(c=>c.url==="/auth/v1/signup"&&c.method==="POST")).toHaveLength(1);
+    const uploads=calls.filter(c=>c.url?.startsWith(folder)&&c.method==="POST");
+    expect(uploads).toHaveLength(2);expect(files.size).toBe(2);
+    for(const call of uploads){
+      expect(call.url.slice(folder.length)).toMatch(/^birthday-[0-9a-f-]{36}\.(webm|mp4)$/);
+      expect(call.size).toBeGreaterThan(100);
+    }
   }finally{
     await dev.close();
-    server.close();
+    server.closeAllConnections();
+    await new Promise(r=>server.close(r));
   }
 });

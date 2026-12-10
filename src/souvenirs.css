@@ -6,6 +6,10 @@
 .prelude-headphones svg{flex:none}
 .prelude-choices{gap:4px 14px}
 .prelude-choices .gold-button:disabled{opacity:.6}
+.prelude-without-camera{text-decoration:underline;text-underline-offset:3px}
+.prelude-note .prelude-camera-details{padding-top:8px;border-top:1px solid #b59b6c44;font-size:12px}
+.prelude-note .prelude-camera-status{margin:4px 0 0;color:#edd6ad;font-size:12px}
+.prelude-note .prelude-camera-status:empty{margin:0}
 .return-bookmark{display:flex;flex-direction:column;align-items:flex-start;gap:7px;margin-top:12px}
 .return-bookmark small{font:italic 16px/1.25 var(--serif);color:#d4c6af}
 .souvenir-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;text-align:center;padding:16px max(16px,env(safe-area-inset-left,0px)) 22px}
@@ -15,4 +19,11 @@
 .souvenir-actions .gold-button,.souvenir-actions .subtle-button{width:auto;margin:0;padding-inline:16px;text-decoration:none}
 .postcard-preview{display:block;max-width:100%;max-height:calc(100dvh - 184px);width:auto;object-fit:contain;border:1px solid #9b7f565a;border-radius:7px;margin:0 auto 12px}
 .card-actions{margin:12px auto 2px}
+.recording-badge{position:fixed;z-index:120;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:0 8px;border:1px solid #b49c795c;border-radius:14px;background:#241b28;color:#ffe1df;font:500 11px/1.2 var(--sans)}
+.recording-badge button{min-height:44px;color:#ffe5c2;text-decoration:underline;text-underline-offset:3px}
+.recording-badge span::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#f78895}
+.music-rail .recording-badge,.modal-notice .recording-badge{position:static;transform:none}
+.modal-notice{display:flex;justify-content:center;flex:none;padding:4px 0}
+.film-letter{width:min(100%,540px);align-self:center;align-content:center}
+.film-letter video{display:block;width:100%;height:min(48dvh,390px);object-fit:contain;background:#0c0b12;border-radius:12px;margin-bottom:12px}
 @media(max-width:780px){.prelude-choices,.return-bookmark{justify-content:center;align-items:center}}

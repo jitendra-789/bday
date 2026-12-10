@@ -103,10 +103,11 @@ export default function App() {
     addEventListener("resize",finishEntry);mq.addEventListener("change",onMotion);
     return()=>{removeEventListener("resize",finishEntry);mq.removeEventListener("change",onMotion);};
   },[phase,finishEntry]);
-  function enter(withFilm=false){
+  function enter(withFilm=false,playMusic=true){
     if(!withFilm)film.cancelPending();
     setSaved(null);setModal(null);keepPlace(null);
-    startMusicIfNew();setLinger(false);
+    if(playMusic)startMusicIfNew();
+    setLinger(false);
     const a=moon.current?.getBoundingClientRect(),b=gateMoon.current?.getBoundingClientRect();
     if(!a||!b||matchMedia("(prefers-reduced-motion: reduce)").matches){finishEntry();return;}
     if(!a.width||!b.width){finishEntry();return;}
@@ -199,11 +200,10 @@ export default function App() {
     if(modal?.type==="reader"&&!dialogTrigger.current)dialogTrigger.current=document.querySelector(".open-folio");
     setModal(null);
   };
-  const hasFilm=!!filmView.blob||filmView.cloud;
   async function recordPrelude(){
     startMusicIfNew();
     const ok=await film.start({upload:cloudEnabled});
-    enter(ok);
+    enter(ok,false);
   }
   function celebrationChanged(state){
     cardHandoff.current=state==="finished";
@@ -224,13 +224,13 @@ export default function App() {
   return <ScoreContext.Provider value={score}><MotionConfig reducedMotion="user"><div onClickCapture={onMeaningfulTap}>
     <PhoneFrameShell act={act} visited={visited} modalOpen={modalOpen} framed={framed&&!fullScreen&&!immersive}
       phase={phase} installed={installed} prelude={!ready&&<StarlightPrelude moonRef={moon} leaving={phase==="opening"} blocked={modalOpen} onEnter={enter}
-        saved={saved} onResume={resumeNight} hasFilm={hasFilm} filmView={filmView} onRecord={recordPrelude}/>}>
+         saved={saved} onResume={resumeNight} filmView={filmView} onRecord={recordPrelude}/>}>
       <div className="scene-landscape" aria-hidden="true"/><div className={`scene-tint flowing-tint light-${turn?.to??glide?.near??act}`} aria-hidden="true"><i className="garden-veil"/><i className="memory-veil"/><i className="letter-veil"/><i className="moon-veil"/></div>
       {phase!=="prelude"&&<Starfield surface={surface} paused={modalOpen}/>}
       <div className={`phone-content ${toolsOpen?"tools-visible":"content-first"}${immersive?" immersive-sky":""}`} inert={modalOpen||!ready||undefined} aria-hidden={modalOpen||!ready||undefined}
         onKeyDown={e=>{if(e.key==="Escape"&&toolsOpen){e.preventDefault();toggleTools(false);toolsButton.current?.focus({preventScroll:true});}}}>
-        <div className="music-rail">
-          <AudioPlayerPill onOpen={el=>openDialog({type:"music"},el)} locked={!!turn||!!glide}/>
+         <div className="music-rail">
+           <AudioPlayerPill onOpen={el=>openDialog({type:"music"},el)} locked={!!turn||!!glide}/>
         </div>
         <KeepsakeTheatre act={act} turn={turn} visited={visited} onArrive={arrive} moonRef={gateMoon} surface={surface}
           enabled={ready&&!modalOpen} glide={glide} gardenStep={gardenStep} onPreview={setGlide} onLand={land} cardUnlocked={cardUnlocked}
@@ -267,7 +267,7 @@ export default function App() {
         {modal?.type==="photo"&&<FullPhoto key="photo" index={memoryIndex} onIndex={selectGalleryPhoto} onClose={close} onBrowseEnd={holdLastPhoto}/>}
         {modal?.type==="postcard"&&<Suspense key="postcard" fallback={null}><Postcard arrangement={arrangement} unlocked={discovered.length===C.signs.items.length} onClose={close}/></Suspense>}
        </AnimatePresence>
-    </PhoneFrameShell>
+     </PhoneFrameShell>
     {flight&&<motion.img className="moon-crossing" src={C.birthMoon.image} alt="" style={{width:flight.size,height:flight.size}} initial={flight.from} animate={flight.to}
       transition={{duration:1.18,ease:[.45,0,.18,1]}} onAnimationComplete={finishEntry}/>}
     <canvas ref={fx} className="interaction-particles" aria-hidden="true"/>
