@@ -1,0 +1,104 @@
+/* The keepsake is the page. The decorated desktop phone is an opt-in preview. */
+.open-edition{--edition-height:100vh}
+@supports(height:100dvh){.open-edition:not(.standalone-edition){--edition-height:100dvh}}
+/* Installed iOS apps have no retractable toolbar. Use their full layout
+   viewport, then keep buttons inside the hardware safe areas below. */
+.open-edition :is(.desktop-only,.device-status,.device-buttons,.home-indicator),
+.open-edition .phone-device::before,.open-edition .prelude-tools .edition-badge{display:none!important}
+.open-edition .universe-layout,.open-edition .phone-space,.open-edition .phone-device{
+  display:block;width:100%;max-width:none;height:var(--edition-height);min-height:0;margin:0}
+.open-edition .starlight-prelude{height:var(--edition-height)}
+.open-edition .phone-device{transform:none;border:0;border-radius:0;box-shadow:none;background:#090c16}
+.open-edition .phone-screen{inset:0;width:100%;height:100%;border-radius:0}
+.open-edition .phone-content{padding:calc(env(safe-area-inset-top,0px) + 7px) env(safe-area-inset-right,0px) calc(env(safe-area-inset-bottom,0px) + 8px) env(safe-area-inset-left,0px)}
+.open-edition .stage-room>.gate-act,.open-edition .stage-room>.garden-act,.open-edition .stage-room>.finale-act{max-width:640px;margin-inline:auto}
+.open-edition .velvet-modal{max-width:490px}
+@media(min-aspect-ratio:1/1) and (min-width:650px){
+  .open-edition .scene-landscape{background-image:linear-gradient(#080b184d,#090d1b2e),url("/art/midnight-valley.webp");background-size:cover;background-position:center 62%}
+}
+
+/* A single reachable disclosure. Location and progress stay readable even
+   when optional navigation, hints and frame settings are folded. */
+.journey-bar{margin:3px auto 0;width:min(calc(100% - 22px),620px);padding:0 12px 7px;border-radius:16px}
+.journey-position{min-height:44px;justify-content:flex-start;gap:10px}
+.journey-position>[aria-live]{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.position-count{flex:none;color:#bdb2a3;font-size:10px}
+.route-actions{display:flex;align-items:center;gap:4px;margin-left:auto;flex:none}
+.route-actions button,.open-folio,.open-print,.page-close{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font:500 12px/1.2 var(--sans);color:#ecd7b4}
+.route-actions button{padding:0 3px}
+.route-actions button svg{color:#c8ae86}
+.journey-bar .journey-measure{position:relative;inset:auto;height:2px}
+#journey-tools{max-height:min(34cqh,200px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#journey-tools[hidden]{display:none}
+.journey-stops button{padding:0 2px;font-size:12px}
+.journey-preferences{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px;border-top:1px solid var(--line)}
+.journey-preferences .full-view-button{padding-inline:5px}
+.frame-preference{display:none}
+@media(min-width:761px) and (min-height:540px){.frame-preference{display:inline-flex}}
+.content-first :is(.bouquet-switcher,.garden-foot,.gallery-hint,.photo-extras,.reader-controls,.paired-song,.photo-edge),
+.content-first .letter-act>.ritual-hint{display:none}
+
+/* Size the print against BOTH axes of its actual art mat. Reserve its
+   envelope a separate strip so short screens never cover the gallery bar. */
+.stage-room .memories-act{width:min(100%,1140px);margin-inline:auto;padding:clamp(12px,2.2cqh,24px) clamp(10px,2.5cqw,30px) 6px;min-height:340px;gap:0}
+.album-mat{width:100%;min-height:160px;flex:1 1 0;container-type:size;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);margin-bottom:52px}
+.memories-act .memory-stage{--print-ratio:.67;flex:none;width:min(97cqw,calc(100cqh * var(--print-ratio)));aspect-ratio:var(--print-ratio);height:auto;min-height:0;max-height:none;margin:0}
+@container(min-width:620px){.memories-act .memory-stage{--print-ratio:1.34}}
+.memories-act .polaroid-face.front{padding:clamp(8px,1.9cqw,13px) clamp(8px,1.9cqw,13px) 0}
+.memories-act .polaroid-caption{min-height:clamp(54px,7.5cqh,72px);gap:7px;flex:none}
+.memories-act .polaroid-caption strong{font-size:clamp(22px,5.8cqw,30px)}
+.memories-act .photograph-button img{filter:none}
+.memories-act .gallery-controls{margin:5px auto 0;gap:clamp(9px,3cqw,24px);flex:none}
+.gallery-controls .round-button:disabled,.lightbox-print .round-button:disabled{opacity:.36}
+.open-print,.open-folio{padding:0 12px;border-radius:12px;border:1px solid #c5a57950;background:#c5a5780c}
+.photo-extras{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px}
+.photo-extras .ritual-hint{max-width:230px;font-size:14px}
+.photo-extras .tactile-switch{white-space:nowrap;font-size:11px}
+.album-mat .polaroid-underlay.far{transform:rotate(-3deg) translate(-1px,1px)}
+.album-mat .polaroid-underlay.near{transform:rotate(2deg) translate(2px,0)}
+.album-mat .photo-note{justify-content:safe center;overscroll-behavior:contain}
+.album-mat .photo-note p{max-width:42ch}
+
+/* Stationery has no fixed aspect ratio or short card-height ceiling. The
+   body gets the remaining page; its controls and seal stay outside scrolling. */
+.stage-room .letter-act{max-width:860px;min-height:300px;margin:0 auto;padding:clamp(6px,1.5cqh,17px) clamp(8px,2.6cqw,28px) 5px}
+.letter-act .stationery{flex:1 1 0;min-height:195px;max-height:none;width:100%;padding:7px clamp(13px,3.9cqw,45px) 0}
+.letter-act .paper-top{flex:none;min-height:44px;padding-inline:27px}
+.letter-act .paper-top span{font-size:clamp(15px,3.8cqw,20px);text-wrap:balance}
+.letter-act .letter-date{flex:none;align-self:center;margin:0 0 8px;font-size:9px}
+.letter-act .letter-scroll{width:100%;min-height:0;flex:1;padding:clamp(14px,2.2cqh,26px) 5px;overflow-anchor:none;border-block:1px solid #b89a752e;outline-offset:-2px}
+.letter-writing,.folio-ink{font:500 clamp(1.32rem,2.5cqw,1.55rem)/1.58 var(--serif);color:#f2e7d8;max-width:59ch;margin-inline:auto;white-space:normal;overflow-wrap:anywhere}
+.letter-writing p,.folio-ink p{margin:0;white-space:pre-line}
+.letter-writing p+p,.folio-ink p+p{margin-block-start:.93em}
+.letter-writing .letter-salutation,.folio-ink .letter-salutation{font-style:italic;font-size:1.21em;line-height:1.3}
+.letter-writing .letter-signature,.folio-ink .letter-signature{font-style:italic;color:#efd1ac;margin-block-start:1.25em}
+.letter-act .letter-seal-row{width:100%;flex:none;gap:14px;margin:3px 0}
+.letter-act .letter-seal-row>span{flex:1;background:linear-gradient(90deg,#c7a77442,transparent)}
+.letter-act .reader-controls{flex:none}
+.letter-act>.ritual-hint{min-height:26px;margin:5px 0}
+
+/* These reading surfaces use the real viewport, including when launched
+   from the desktop phone preview. Only the prose / photograph gets the space. */
+.modal-backdrop.page-backdrop{position:fixed;inset:0;z-index:110;padding:0;background:#0e1019;backdrop-filter:none;-webkit-backdrop-filter:none}
+.page-backdrop>.velvet-modal{display:flex;flex-direction:column;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;border:0;border-radius:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-shadow:none;background:radial-gradient(ellipse at 50% 0,#302734 0,transparent 65%),#15141d}
+.page-mast{display:flex;flex:none;align-items:center;gap:clamp(8px,2vw,24px);padding:6px clamp(12px,4vw,42px);border-bottom:1px solid #b79b7d38;min-height:59px}
+.page-mast>div:first-child{min-width:0;margin-right:auto}
+.page-mast .eyebrow{font-size:8px;letter-spacing:.15em}
+.page-mast h2{margin:2px 0 0;font:500 clamp(21px,4.7vw,28px)/1.1 var(--serif);color:#f2e4d3}
+.page-close{padding-inline:6px;flex:none}
+.page-mast .tactile-switch{font-size:11px}
+.folio-scroll{position:relative;min-height:0;overflow:auto;overscroll-behavior:contain;overflow-anchor:none;flex:1;scrollbar-width:thin;scrollbar-color:#a68b6d66 transparent;outline-offset:-3px}
+.folio-scroll,.folio-scroll *{transition-property:none}
+.folio-paper{width:min(100%,800px);margin:0 auto;padding:clamp(22px,5vh,58px) clamp(20px,5.4vw,58px) max(56px,10vh)}
+.folio-paper>.ornament{margin:clamp(30px,5vh,54px) auto 0}
+.folio-dateline{text-transform:uppercase;color:#d4b789;font:500 10px/1.5 var(--sans);letter-spacing:.2em}
+.folio-heading{font:italic 500 clamp(20px,4.8vw,29px)/1.25 var(--serif);color:#d4c3ab;margin:6px 0 1.25em;padding-bottom:.85em;border-bottom:1px solid #b79b7d38}
+.folio-ink{font-size:clamp(1.35rem,1.7vw,1.55rem);line-height:1.62;max-width:60ch}
+.larger-ink .folio-ink{font-size:clamp(1.62rem,2.1vw,1.88rem)}
+.page-backdrop>.photo-reader{background:radial-gradient(ellipse at center,#22202b,#0a0c15 76%)}
+.lightbox-print{margin:0;flex:1;min-height:0;display:flex;flex-direction:column}
+.lightbox-mat{min-height:0;flex:1;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:clamp(4px,1.5vmin,16px)}
+.lightbox-mat img{width:100%;height:100%;object-fit:contain}
+.lightbox-print figcaption{flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,54px);padding:6px 14px 10px;color:#ecdec8;text-align:center;font:italic 500 clamp(19px,4.6vw,26px)/1.2 var(--serif)}
+.lightbox-print figcaption span{max-width:min(65vw,42ch);max-height:20vh;overflow:auto;overflow-wrap:anywhere}
+@media(max-width:360px){.journey-position{gap:6px}.route-actions button{gap:4px;font-size:11px}.route-actions .unfold-controls>svg:first-child{display:none}}

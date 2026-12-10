@@ -1,0 +1,72 @@
+/* One moon, one horizon. Typography belongs to the gift itself. */
+.living-moon{position:absolute;left:0;top:0;width:100px;height:100px;z-index:0;pointer-events:none;transform-origin:0 0;transition:transform 1.95s cubic-bezier(.36,.03,.2,1),opacity 1.65s ease}
+.living-moon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity 2.1s ease;filter:drop-shadow(-2px 3px 8px #e4bf8e43)}
+.sky-opening .living-moon{visibility:hidden}
+.moon-berth{position:absolute;top:50%;left:50%;height:65%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.stage-room:focus{outline:0}
+.stage-room .gate-act{justify-content:center;gap:12px;min-height:440px}
+.stage-room .gate-act .moon-instrument{flex:0 1 315px;min-height:170px;max-height:39cqh;--glow:max(var(--grip,0),var(--moonrise,0))}
+.gate-act .celestial-etching{transform:translate(var(--orbit-x,0),var(--orbit-y,0)) rotate(calc(var(--glow,0)*4deg));transition:transform .45s ease-out}
+.gate-act .moon-charge circle{stroke-dashoffset:calc(1 - var(--glow,0));opacity:var(--glow,0)}
+.gate-act .sleeping-seed{opacity:var(--glow,0);transform:rotate(24deg) scale(calc(.3 + var(--glow,0)*.9))}
+.gate-act .moon-halo{filter:brightness(calc(1 + var(--glow,0)*1.18))}
+.gate-act .gate-copy{margin:0 auto;max-width:350px}
+.gate-act .gate-dateline{margin:6px 0}
+.gate-act .lunar-record{margin:0 0 18px;color:#d8c6ac;font:500 12px/1.45 var(--sans);text-wrap:balance}
+.gate-act .welcome-line{font:400 clamp(26px,7.1cqw,33px)/1.26 var(--serif);color:#f0e4d2;letter-spacing:-.02em;white-space:normal;text-wrap:balance}
+.gate-act .gate-action{flex:0 1 auto;padding:18px 12px 28px}
+.gate-act .gate-action .ritual-hint{font-size:16px;color:#c1b8af;max-width:280px}
+.linger-control{display:flex;align-items:center;gap:8px;min-height:44px;font-size:10px;letter-spacing:.03em;color:#c1b5a7}
+.linger-control svg{color:#ccb38c}
+.linger-control[aria-pressed=true]{color:#e2c794}
+.evening-dedication{justify-self:center;max-width:260px;width:100%}
+.evening-dedication p{font:italic 32px/1.26 var(--serif);letter-spacing:-.018em;color:#ddd2c8;text-wrap:balance}
+.evening-dedication small{display:block;margin:17px 0 14px;font-size:8px;text-transform:uppercase;letter-spacing:.21em;color:#bea88a}
+.stage-room .garden-act{justify-content:center;padding-top:8px;padding-bottom:12px}
+.garden-act .bouquet-stage{order:0;max-height:47cqh;margin:0;width:100%}
+.bouquet-stage .bouquet-art{transform:rotate(var(--petal-wind,0deg));transform-origin:50% 77%;transition:transform .65s cubic-bezier(.13,.75,.2,1)}
+.bouquet-stage .tugged-ribbon{--tug:max(var(--grip,0),var(--untying,0));transform:translateY(calc(var(--tug)*9px))}
+.bouquet-stage .ribbon-loops{transform:scale(calc(1 - var(--tug)*.86),calc(1 - var(--tug)*.54)) rotate(calc(var(--tug)*12deg))}
+.bouquet-stage .ribbon-ends{transform:scale(calc(1 - var(--tug)*.38),calc(1 + var(--tug)*.95)) rotate(calc(var(--tug)*-6deg))}
+.bouquet-stage .stowed-print{opacity:calc(max(var(--grip,0),var(--untying,0))*1.5);transform:translateY(calc(13px - max(var(--grip,0),var(--untying,0))*50px))}
+.garden-act .garden-notes{order:1;margin:3px 0 9px;min-height:102px;display:grid;align-items:center}
+.garden-act .petal-note{text-align:center;background:radial-gradient(ellipse,#211c28c9,transparent 75%);border:0;box-shadow:none;border-radius:0;padding:9px 10px}
+.petal-note>p{font:400 21px/1.28 var(--serif);color:#e6dbd0;text-wrap:pretty}
+.petal-note small{display:flex;align-items:center;justify-content:center;gap:7px;font:500 8px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.13em;color:#bca982;margin:8px auto 0}
+.garden-act .bouquet-switcher{order:2}
+.garden-act .garden-foot{order:3;margin:0}
+.garden-foot .ritual-hint{font-size:14.7px}
+.garden-act .note-invite p{font-size:20px;max-width:250px;text-align:center;text-wrap:balance}
+.stage-room .memories-act{justify-content:center;padding-top:22px;padding-bottom:15px}
+.memories-act .memory-stage{flex:0 1 47cqh;max-height:430px;margin-top:12px}
+.polaroid-underlay.near{padding:8px 8px 48px;overflow:hidden}
+.polaroid-underlay.near img{width:100%;height:100%;object-fit:cover;filter:saturate(.71) brightness(.72)}
+.memories-act .tucked-letter{transform:translateY(calc(max(var(--grip,0),var(--drawing-out,0))*36px)) rotate(calc(5deg - max(var(--grip,0),var(--drawing-out,0))*10deg))}
+.memories-act .polaroid-flipper{transition:none}
+.photo-curl{position:absolute;right:9px;top:9px;width:45px;height:45px;display:flex;align-items:flex-start;justify-content:flex-end;padding:6px;color:#9e855d;touch-action:none;cursor:grab;z-index:1}
+.photo-curl:before{content:"";position:absolute;right:0;top:0;width:31px;height:31px;background:linear-gradient(46deg,#715f4b 46%,#d5bd95 51%,#e6d3ac 73%,#a38c6b);clip-path:polygon(0 0,100% 0,100% 100%);box-shadow:0 1px 4px #04050a66}
+.photo-curl svg{position:relative;pointer-events:none}
+.memories-act .gallery-controls{margin:9px auto 5px}
+.letter-act{justify-content:center;padding-top:34px}
+.letter-act .stationery{flex:0 1 63cqh;min-height:230px;max-height:620px;padding-top:13px;isolation:isolate}
+.stationery:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse 240px 200px at var(--warm-x,26%) var(--warm-y,6%),#e6ae6e18,transparent 85%)}
+.letter-candle{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:50%}
+.writing-flame{transform-origin:16px 17px;animation:pen-fire 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #cfa267)}
+.pen-resting .writing-flame{animation-play-state:paused;opacity:.65}
+.letter-act .gilded-corner i{transform:scale(calc(1 + max(var(--grip,0),var(--folding,0))*1.2)) rotate(calc(max(var(--grip,0),var(--folding,0))*-4deg))}
+.letter-act>.ritual-hint{margin:12px auto 0}
+.finale-act .wish-sky{touch-action:none}
+.finale-act .full-moon-orb:before{display:none}
+@keyframes pen-fire{from{transform:scale(.97,.95) rotate(-2deg)}to{transform:scale(1,1.04) rotate(1.5deg)}}
+@media(min-width:501px) and (max-width:900px){.evening-dedication{display:none}}
+@container(max-height:740px){
+  .garden-act .bouquet-stage{max-height:39cqh;min-height:160px}
+  .garden-act .garden-notes{min-height:72px;margin:0 0 5px}
+  .petal-note>p{font-size:17px}
+  .garden-foot .ritual-hint{font-size:13px}
+  .stage-room .memories-act{padding-top:7px}
+  .memories-act .memory-stage{flex-basis:42cqh;margin-top:3px}
+  .letter-act{padding-top:12px}
+  .gate-act .welcome-line{font-size:25px}
+}
+@media(prefers-reduced-motion:reduce){.living-moon,.living-moon img,.bouquet-stage .bouquet-art,.finale-stage{transition:none}}

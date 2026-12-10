@@ -1,0 +1,47 @@
+/* One pinned illustration, with real snap positions in the journey's
+   existing scrollport. No nested wheel or swipe interception. */
+.scene-sheet.garden-run{scroll-snap-align:none}
+.garden-snap{position:absolute;left:0;width:100%;scroll-snap-align:start;scroll-snap-stop:always;pointer-events:none}
+.garden-viewport{position:sticky;top:0;width:100%}
+.stage-room .flower-garden{display:grid;grid-template-rows:auto minmax(130px,1fr) minmax(min-content,38%);gap:8px;justify-content:stretch;align-items:stretch;min-height:min-content;height:100%;padding:clamp(9px,2.4cqh,26px) clamp(16px,4.7cqw,30px) 12px}
+.gather-ledger{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c9b189;padding-block:7px;border-bottom:1px solid #caab7e32}
+.gather-ledger>span,.herbarium-label{font:500 10px/1.5 var(--sans);text-transform:uppercase;letter-spacing:.17em}
+.gather-ledger>span{display:flex;align-items:center;gap:8px}
+.gather-ledger small{font:italic 16px/1.25 var(--serif);color:#d4c7b3;white-space:nowrap}
+.flower-garden .bouquet-stage{order:0;min-height:130px;max-height:none;width:100%;margin:0;touch-action:pan-y pinch-zoom}
+.picking-flowers .bouquet-art{touch-action:pan-y pinch-zoom}
+.flower-garden .gathering-sprig,.flower-garden .wrap-front,.flower-garden .wrap-back,.flower-garden .ribbon-fastening{transform-origin:0 0;transform-box:view-box}
+.flower-garden .garden-sign{left:7%;bottom:9%;transform:rotate(-13deg)}
+.specimen-panel{align-self:center;width:100%;max-width:470px;margin:auto;padding-block:4px}
+.stem-marks{display:flex;align-items:center;gap:7px;margin:0 0 10px;padding:3px 0}
+.stem-marks i{width:9px;height:4px;border:1px solid #b9a3876b;border-radius:80% 4%;transform:rotate(-23deg)}
+.stem-marks i.picked{background:#c7b189;border-color:#dbc69e}
+.stem-marks i.next-stem{border-color:#f3d3ae;box-shadow:0 0 5px #e2b77a47}
+.herbarium-label{color:#cfb489;margin:0}
+.flower-inscription h2{color:#f2e4d6;font:500 clamp(33px,9cqw,52px)/1.03 var(--serif);letter-spacing:-.035em;margin:4px 0 6px;text-wrap:balance}
+.flower-meaning{color:#e1c8ab;font:italic 500 clamp(20px,5cqw,25px)/1.23 var(--serif);margin:0}
+.flower-for-you,.bouquet-message{margin:13px 0 0;font:500 clamp(18px,4.7cqw,23px)/1.42 var(--serif);color:#e7ddd6;text-wrap:pretty}
+.flower-for-you em{display:block;margin:0 0 4px;color:#c4afaa;font:500 9px/1.4 var(--sans);letter-spacing:.15em;text-transform:uppercase}
+.gather-guide,.rebind-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gather-guide{margin-top:12px;border-top:1px solid #b89b7d35}
+.gather-guide>span,.pick-stem{display:inline-flex;align-items:center;gap:6px}
+.gather-guide>span{color:#bcafbc;font:italic 15px/1.2 var(--serif)}
+.gather-guide .touch-copy{display:none}
+.pick-stem{min-height:44px;padding:0 2px;color:#eccea3;font:500 12px/1.2 var(--sans)}
+.flower-garden .bouquet-switcher{margin-top:12px}
+.rebind-tools{justify-content:center;gap:18px}
+.specimen-words{animation:specimen-ink .35s ease-out both}
+@keyframes specimen-ink{from{opacity:.3}to{opacity:1}}
+@media(pointer:coarse){.gather-guide .touch-copy{display:inline}.gather-guide .wheel-copy{display:none}}
+@container(min-width:760px){
+  .open-edition .stage-room>.flower-garden{max-width:1040px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:clamp(26px,4cqw,65px);padding:clamp(24px,5cqh,54px) 36px}
+  .flower-garden .gather-ledger{grid-column:1/-1}
+  .flower-garden .bouquet-stage{align-self:center;height:min(100%,600px)}
+}
+@container(max-height:710px){
+  .stage-room .flower-garden{gap:4px;padding-block:6px}
+  .flower-inscription h2{font-size:clamp(29px,8cqw,39px)}
+  .flower-for-you,.bouquet-message{font-size:17.5px;line-height:1.3;margin-top:7px}
+  .flower-meaning{font-size:19px}.stem-marks{margin-bottom:5px}.gather-guide{margin-top:7px}
+}
+@media(prefers-reduced-motion:reduce){.specimen-words{animation:none}}

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+test-results/
+playwright-report/
+raw-photos/
+.env
+.env.*
+!.env.example

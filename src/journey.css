@@ -1,0 +1,83 @@
+/* The same lake is the cover, the setting, and the space between chapters. */
+.sky-prelude .universe-layout,.sky-prelude>.edition-header{visibility:hidden;opacity:0}
+.sky-opening .universe-layout,.sky-opening>.edition-header{animation:world-unfold 1.16s ease-out both}
+.sky-opening .gate-moon,.sky-opening .prelude-moon{opacity:0}
+.moon-crossing{position:fixed;left:0;top:0;z-index:75;max-width:none;pointer-events:none;object-fit:contain;filter:drop-shadow(-3px 4px 15px #edce9b4f);transform-origin:top left}
+.starlight-prelude{position:absolute;inset:0;z-index:5;isolation:isolate;height:100svh;height:100dvh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;background:radial-gradient(ellipse at 68% 46%,#725c7d10,transparent 48%);scrollbar-width:thin}
+.starlight-prelude.unfolding{pointer-events:none;animation:prelude-dissolve .72s ease-in both}
+.prelude-mast{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:28px 4.1% 0;flex-shrink:0}
+.prelude-tools{display:flex;align-items:center;gap:14px}
+.prelude-tools .volume-toggle{width:44px;height:44px;background:#1c1c293d}
+.prelude-composition{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"words sky" "receipt sky";column-gap:clamp(35px,7vw,110px);row-gap:26px;align-content:center;align-items:end;width:min(1090px,84.5%);margin:auto;flex-shrink:0;padding:34px 0 80px}
+.prelude-copy{grid-area:words}
+.prelude-copy h1{font:400 clamp(64px,6vw,94px)/.97 var(--serif);letter-spacing:-.055em;margin:22px 0}
+.prelude-copy em{display:block;font-weight:400;color:var(--gold);line-height:1.04}
+.prelude-copy h1:focus{outline:none}
+.prelude-copy>p{max-width:343px;color:#c2bdcc;font:400 14px/1.9 var(--sans)}
+.prelude-figure{grid-area:sky;align-self:center;text-align:center;min-width:0}
+.prelude-dateline{display:flex;align-items:center;justify-content:center;gap:14px;letter-spacing:.3em;font-size:9px}
+.prelude-dateline span{height:1px;width:34px;background:linear-gradient(90deg,transparent,#b59b6c99)}
+.prelude-dateline span:last-child{transform:rotate(180deg)}
+.quest-map{position:relative;width:100%;aspect-ratio:400/316;margin:2px auto 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;isolation:isolate}
+.quest-etching{position:absolute;inset:0;width:100%;height:100%;color:#ceaf79;pointer-events:none}
+.quest-lunar-halo{position:absolute;inset:-4% 1% 18% 6%;background:radial-gradient(ellipse at 51% 52%,#dbc2912e,#a88d6d12 35%,transparent 68%)}
+.prelude-moon{position:absolute;width:36.5%;height:auto;left:52%;top:36.7%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(-4px 5px 14px #e9d09d45)}
+.lit-quest-thread{filter:drop-shadow(0 0 3px #cfab7499);stroke:#efd092}
+.quest-star{position:absolute;transform:translate(-50%,-50%);width:56px;height:56px;display:grid;place-items:center;color:#f1d7a8;touch-action:none}
+.quest-star>svg{filter:drop-shadow(0 0 7px #eed0a0a1);transition:filter .3s,color .3s}
+.quest-star-ring{position:absolute;width:36px;height:36px;border-radius:50%;border:1px solid #dec99c4f;background:radial-gradient(circle,#c9a57417,transparent 80%)}
+.quest-star-ring:after{content:"";position:absolute;inset:-3px;border:1px solid #d9bc873f;border-radius:50%;animation:quest-beacon 3.8s ease-out infinite;animation-delay:var(--beat,0s)}
+.quest-star small{position:absolute;bottom:-7px;font:500 10px/1 var(--serif);letter-spacing:.08em;color:#b9ab93}
+.quest-star.gathered .quest-star-ring:after{animation:none;opacity:0}
+.quest-star.gathered .quest-star-ring{border-color:#f1d39791;background:#cfa25b1c}
+.quest-star.gathered>svg{color:#ffe6a9;filter:drop-shadow(0 0 12px #edbf70)}
+.quest-star.gathered small{color:var(--gold)}
+.quest-instruction{font:italic 21px/1.35 var(--serif);color:#d2c6b7;max-width:330px;margin:1px auto 0;text-wrap:balance}
+.prelude-receipt{grid-area:receipt;align-self:start}
+.quest-tally{display:flex;align-items:center;gap:13px;color:#c6b99f;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+.tally-marks{display:flex;align-items:center;gap:7px}
+.tally-marks i{width:5px;height:5px;transform:rotate(45deg);border:1px solid #b9a47a94}
+.tally-marks .lit{background:#ecd399;border-color:#ecd399;box-shadow:0 0 6px #dfc18066}
+.prelude-skip{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#aaa5b3;font-size:10px;letter-spacing:.025em;margin-top:8px;padding:3px 0}
+.prelude-skip:hover{color:#e5d4b4}
+.keepsake-world,.phone-screen{overflow:clip}
+.phone-screen .flowing-tint{background:none}
+.flowing-tint>i{position:absolute;inset:0;opacity:0;transition:opacity 1.35s ease}
+.flowing-tint .garden-veil{background:radial-gradient(ellipse at 51% 50%,#62435e1c,transparent 60%),linear-gradient(#0b0c18a3,#18111d6b 70%,#0c1016bd)}
+.flowing-tint .memory-veil{background:linear-gradient(#0a0b1573,#15141d61,#0b0c17c9)}
+.flowing-tint .letter-veil{background:radial-gradient(ellipse at 77% 50%,#72552e4d,#171216d9 62%,#0a0a13db)}
+.flowing-tint .moon-veil{background:linear-gradient(#090b1599 2%,transparent 48%,#080b132b)}
+.light-1 .garden-veil,.light-2 .memory-veil,.light-3 .letter-veil,.light-4 .moon-veil,.light-5 .moon-veil{opacity:1}
+.gallery-hint{text-wrap:balance}
+@keyframes quest-beacon{0%{transform:scale(.88);opacity:0}18%{opacity:.8}85%,100%{transform:scale(1.35);opacity:0}}
+@keyframes world-unfold{0%,15%{opacity:0}100%{opacity:1}}
+@keyframes prelude-dissolve{0%,20%{opacity:1}100%{opacity:0}}
+@media(max-width:780px){
+  .prelude-mast{padding:calc(env(safe-area-inset-top,0px) + 15px) 20px 0}
+  .prelude-mast .brand-mark{width:33px;height:33px}
+  .prelude-mast .brand-lockup>span{font-size:27px}
+  .prelude-mast .brand-lockup>b,.prelude-mast .brand-lockup>small{display:none}
+  .prelude-composition{grid-template-columns:1fr;grid-template-areas:"words" "sky" "receipt";row-gap:19px;width:min(90%,460px);padding:25px 0 calc(env(safe-area-inset-bottom,0px) + 18px);text-align:center}
+  .prelude-copy h1{font-size:clamp(53px,7.8dvh,73px);margin:14px 0 12px}
+  .prelude-copy>p{font-size:12.5px;line-height:1.75;margin:auto;max-width:305px;text-wrap:balance}
+  .prelude-copy .intro-kicker{justify-content:center;font-size:8px}
+  .prelude-copy .intro-kicker span{width:18px}
+  .prelude-figure{width:min(100%,44dvh);justify-self:center}
+  .prelude-dateline{font-size:8px}
+  .quest-instruction{font-size:17px;max-width:280px}
+  .quest-tally{justify-content:center;font-size:8px}
+  .prelude-skip{font-size:10px;margin-top:3px}
+  .prelude-tools .edition-badge{font-size:7.5px;letter-spacing:.15em;padding:7px 10px}
+  .prelude-tools{gap:9px}
+}
+@media(max-width:500px){
+  .sky-prelude>.desktop-sky,.sky-opening>.desktop-sky{display:block!important;background-image:url("/art/lake-night.webp");background-size:100% 100%}
+  .sky-prelude .sky-chart,.sky-opening .sky-chart{opacity:.34}
+}
+@media(max-height:700px) and (max-width:780px){
+  .prelude-composition{row-gap:11px;padding-top:14px}
+  .prelude-copy h1{font-size:47px;margin:10px 0}
+  .prelude-copy>p{font-size:11.5px}
+  .prelude-figure{width:min(84%,40dvh)}
+  .prelude-tools .edition-badge{display:none}
+}

@@ -1,0 +1,78 @@
+/* One steady, safe-area-aware player above the story, not another drawer. */
+.music-rail{position:relative;z-index:5;display:flex;align-items:center;gap:8px;flex:0 0 48px;width:min(calc(100% - 22px),620px);margin:0 auto 3px}
+.music-rail .radio-bar{padding:0;height:44px;min-width:0;flex:1;gap:6px}
+.music-rail :is(.radio-pill,.volume-toggle){height:44px;background:linear-gradient(120deg,#211f2a,#111622);backdrop-filter:none;-webkit-backdrop-filter:none;color:#e5d9c9}
+.music-rail .radio-info{padding:0 0 0 9px}
+.music-rail .vinyl-record{width:28px;height:28px}
+.music-rail .radio-type{gap:1px}
+.current-track{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ede3d4;font:500 12px/1.35 var(--sans)}
+.radio-type>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.compact-backdrop{padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(12px,env(safe-area-inset-left,0px))}
+.framed-edition .compact-backdrop{padding-top:53px;padding-bottom:27px}
+.velvet-modal.playlist-modal{display:flex;flex-direction:column;padding:0;overflow:hidden;width:min(100%,440px)}
+.modal-fixed-head{position:relative;flex:none;padding:13px 48px 11px;border-bottom:1px solid #baa1822c}
+.modal-fixed-head .modal-eyebrow{margin-bottom:3px}
+.modal-fixed-head h2{font:500 clamp(23px,6cqw,30px)/1.04 var(--serif);letter-spacing:-.03em}
+.playlist-body{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-block:9px;padding:12px 14px 14px}
+.playlist-current{display:flex;gap:14px;align-items:center;text-align:left;padding:0 4px}
+.playlist-current .vinyl-record{width:48px;height:48px}
+.playlist-current>div{min-width:0;overflow-wrap:anywhere}
+.playlist-current h3{font-size:clamp(22px,6cqw,27px);line-height:1.08}
+.playlist-current .eyebrow{letter-spacing:.12em;font-size:9px}
+.playlist-timeline{display:grid;grid-template-columns:1fr 1fr;text-align:left;font:500 10px/1.2 var(--sans);color:#cdbb9d;font-variant-numeric:tabular-nums;margin:7px 4px 0}
+.playlist-timeline input{grid-column:1/-1;width:100%;min-height:32px;accent-color:#e2c38d;cursor:pointer;margin:0}
+.playlist-timeline input:disabled{cursor:default}
+.playlist-timeline span:last-child{text-align:right}
+.playlist-modal .transport-controls{margin:6px 0 1px}
+.playlist-sound{display:flex;justify-content:center;flex-wrap:wrap;gap:0 14px;margin-bottom:5px}
+.playlist-body .track-list button{min-height:49px;overflow-wrap:anywhere}
+.playlist-body .track-list button>svg{flex:none}
+.music-spinner{animation:vinyl-turn 1.2s linear infinite}
+.moon-crossing{will-change:transform}
+@container(max-height:620px){
+  .stage-room .gate-act{min-height:min(440px,100%);gap:6px}
+  .gate-act .gate-action{padding-block:6px 10px}
+}
+
+/* Landscape has width to spare, but not room to stack art and actions.
+   Keep the route tray from resizing the scene while its controls are open. */
+@media (orientation:landscape) and (max-height:520px) and (min-width:480px){
+  #journey-tools:not([hidden]){position:absolute;inset:auto 0 calc(100% + 5px);background:#191925;border:1px solid #c2ad8e39;border-radius:15px;padding:0 12px;box-shadow:0 8px 20px #04050c80}
+  .stage-room .gate-act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px 14px;padding:6px 14px;min-height:0}
+  .stage-room .gate-act .moon-instrument{grid-row:1/-1;width:100%;height:100%;min-height:0;max-height:none}
+  .gate-act .gate-copy{align-self:end}
+  .gate-act .gate-action{align-self:start;padding:0}
+  .gate-act .lunar-record{margin-bottom:7px}
+  .gate-act .welcome-line{font-size:clamp(18px,4.4dvh,24px)}
+  .open-edition .stage-room>.flower-garden{max-width:830px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);column-gap:16px;padding:3px 14px 5px;min-height:0}
+  .flower-garden .gather-ledger{grid-column:1/-1;padding-block:3px}
+  .flower-garden .bouquet-stage{align-self:stretch;height:auto;min-height:0}
+  .flower-garden .specimen-panel{display:flex;flex-direction:column;justify-content:center;align-self:stretch;margin:0 auto;min-height:0;overflow:hidden}
+  .flower-garden .flower-inscription{min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:2px}
+  .flower-garden :is(.stem-marks,.gather-guide){flex:none}
+  .flower-garden .stem-marks{margin-bottom:2px;padding-block:1px}
+  .flower-inscription h2{font-size:clamp(24px,7dvh,36px)}
+  .flower-for-you,.bouquet-message{font-size:clamp(15px,4.4dvh,18px)}
+  .flower-meaning{font-size:clamp(16px,4.8dvh,20px)}
+  .flower-garden .gather-guide{margin-top:4px}
+  .stage-room .memories-act{max-width:780px;display:grid;grid-template-columns:minmax(0,1fr) minmax(166px,.77fr);grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);gap:0 12px;min-height:0;padding-block:6px}
+  .memories-act .album-mat{grid-area:1/1/-1/2;align-self:stretch;width:auto;min-height:0;margin:0 0 46px}
+  .memories-act .memory-stage{--print-ratio:1.34}
+  .memories-act .polaroid-caption{min-height:44px}
+  .memories-act .polaroid-caption strong{font-size:clamp(16px,4.5dvh,22px)}
+  .memories-act .gallery-hint{grid-area:1/2;align-self:end}
+  .memories-act .gallery-controls{grid-area:2/2;gap:clamp(4px,1.3vw,10px);flex-wrap:wrap}
+  .memories-act .photo-extras{grid-area:3/2;align-self:start;flex-wrap:wrap}
+  .stage-room .letter-act{min-height:0}
+  .letter-act .stationery{min-height:0}
+  .letter-act .letter-scroll{padding-block:7px}
+  .letter-act .paper-top{padding-inline:15px}
+  .stage-room .finale-act{min-height:0;padding-block:7px}
+  .finale-act .finale-stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(34px,1fr) auto minmax(75px,1.6fr) auto;gap:0 12px}
+  .finale-act .wish-sky{grid-area:1/1/-1/2;align-self:stretch;min-height:0}
+  .finale-act .constellation-note{grid-area:1/2;align-self:end;font-size:15px;padding:4px 8px}
+  .finale-act .star-count{grid-area:2/2}
+  .finale-act .cake-stage{grid-area:3/2;align-self:start;margin:0}
+  .finale-act .cake-button{width:min(66%,28dvh)}
+  .finale-act .golden-lantern-button{grid-area:4/2}
+}
