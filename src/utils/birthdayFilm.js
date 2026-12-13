@@ -6,6 +6,19 @@ const duration=filmMinutes*60000,headroom=2*1024*1024;
 const localKey="nocturne:has-film",cloudKey="nocturne:has-cloud-film";
 export const cameraUnavailable=()=>!window.isSecureContext?"insecure":
   !navigator.mediaDevices?.getUserMedia||!window.MediaRecorder?"unsupported":"";
+function createRecorder(stream,type){
+  const attempts=[
+    type?{mimeType:type,videoBitsPerSecond:380000}:{videoBitsPerSecond:380000},
+    type?{mimeType:type}:null,
+    null,
+  ];
+  let lastErr=null;
+  for(const opts of attempts){
+    try{return opts?new MediaRecorder(stream,opts):new MediaRecorder(stream);}
+    catch(err){lastErr=err;}
+  }
+  throw lastErr||new Error("MediaRecorder unavailable");
+}
 function localFilm(mode,action){
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open("nocturne-private-film",1);
@@ -53,8 +66,9 @@ export function createBirthdayFilm(){
       if(blob)await saveLocal(blob,name);
       change({cloud,cloudMessage:{upload:"uploaded",restore:"restored",remove:"removed"}[action],
         ...(blob?{blob,name,status:"ready"}:{})});
-    }catch(e){
-      change({cloudMessage:["exists","noBackup"].includes(e.message)?e.message:"cloudError"});
+    }catch(err){
+      console.warn("[film] cloud sync failed:",action,err?.message||err);
+      change({cloudMessage:["exists","noBackup"].includes(err?.message)?err.message:"cloudError"});
     }finally{change({cloudAction:""});}
   }
   async function start({upload=false}={}){
@@ -65,15 +79,26 @@ export function createBirthdayFilm(){
     change({status:"asking",error:"",cloudMessage:"",autoReview:""});
     let stream=null;
     try{
-      stream=await navigator.mediaDevices.getUserMedia({
-        video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:15,max:24}},
-        audio:false,
-      });
+      const media=navigator.mediaDevices;
+      const attempts=[
+        {video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:15}},audio:false},
+        {video:{facingMode:"user"},audio:false},
+        {video:true,audio:false},
+      ];
+      let lastErr=null;
+      for(const constraints of attempts){
+        try{stream=await media.getUserMedia(constraints);break;}
+        catch(err){
+          lastErr=err;
+          if(!["OverconstrainedError","ConstraintNotSatisfiedError"].includes(err?.name))throw err;
+        }
+      }
+      if(!stream)throw lastErr||new Error("Camera unavailable");
       if(mine!==token||document.hidden){stream.getTracks().forEach(t=>t.stop());if(mine===token)cancelPending();return false;}
       const [track]=stream.getVideoTracks();
-      if(!track||track.getSettings().facingMode==="environment")throw new Error("Front camera unavailable");
+      if(!track)throw new Error("Camera track unavailable");
       const type=["video/mp4","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported?.(t));
-      const rec=new MediaRecorder(stream,{...(type?{mimeType:type}:{}),videoBitsPerSecond:380000});
+      const rec=createRecorder(stream,type);
       const s={rec,stream,chunks:[],size:0,timer:null,failed:false,upload,reason:""};
       session=s;
       rec.ondataavailable=e=>{
@@ -110,7 +135,8 @@ export function createBirthdayFilm(){
       s.timer=setTimeout(()=>stop("limit"),duration);
       change({status:"recording",ends:Date.now()+duration});
       return true;
-    }catch{
+    }catch(err){
+      console.warn("[film] camera start failed:",err?.name||"Error",err?.message||err);
       stream?.getTracks().forEach(t=>t.stop());
       if(mine!==token)return false;
       session=null;

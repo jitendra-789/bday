@@ -12,8 +12,14 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    // A single version of HTML, JavaScript and content is always served together.
-    if (req.mode === "navigate") return (await cache.match("/index.html")) || fetch(req);
+    // Serve fresh HTML when online so deploys take effect on reopen; fall back to cache offline.
+    if (req.mode === "navigate") {
+      try {
+        const res = await fetch(req);
+        if (res.ok) return res;
+      } catch {}
+      return (await cache.match("/index.html")) || Response.error();
+    }
     const cached = await cache.match(url.pathname);
     if (!cached) return fetch(req);
     const range = req.headers.get("range");

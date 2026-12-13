@@ -12,11 +12,11 @@ export async function filmCloud(action,name,blob){
   if(action==="upload"&&(!blob?.size||!["video/mp4","video/webm"].includes(blob.type)||blob.size>filmLimit))throw new Error("cloudError");
   const {createClient}=await import("@supabase/supabase-js");
   client??=createClient(url,key,{
-    auth:{storageKey:"nocturne-film-auth",persistSession:true,autoRefreshToken:false,detectSessionInUrl:false},
+    auth:{storageKey:"nocturne-film-auth",persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},
     global:{fetch:(input,init)=>fetch(input,{...init,signal:init?.signal||globalThis.AbortSignal?.timeout?.(90000)})},
   });
   let {data:{session},error}=await client.auth.getSession();
-  if(error)throw new Error("cloudError");
+  if(error&&action!=="upload")throw new Error("cloudError");
   if(!session){
     if(action!=="upload")throw new Error("noBackup");
     const auth=await client.auth.signInAnonymously();
