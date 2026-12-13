@@ -29,8 +29,10 @@ test("an offline birthday card downloads as a portrait PNG and can be reopened a
   // The centre of the print is the painted bouquet, not an empty background.
   const blooms=await im.extract({left:240,top:900,width:600,height:410}).stats();
   expect(blooms.channels[0].max).toBeGreaterThan(190);
-  await page.reload();await btn(page,C.savedPlace.card).click();
-  await expect(btn(article,C.postcard.open)).toBeVisible();
+  await page.reload();
+  await expect(btn(page,C.savedPlace.card)).toHaveCount(0);
+  await btn(page,C.prologue.skip).click();
+  await expect(btn(page,C.theatre.moonAction)).toBeVisible();
 });
 
 async function cameraFixture(page,mode){

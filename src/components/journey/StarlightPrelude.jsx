@@ -30,7 +30,6 @@ export default function StarlightPrelude({leaving,onEnter,moonRef,blocked,saved,
     if(i<0)return;
     const r=map.current.getBoundingClientRect();
     collect(i,r.left+points[i][0]/W*r.width,r.top+points[i][1]/H*r.height,false);
-    if(gathered.current.length===points.length)enter();
   });
   function collect(i,x,y,touched=true) {
     if(entering.current||gathered.current.includes(i))return;
@@ -64,8 +63,6 @@ export default function StarlightPrelude({leaving,onEnter,moonRef,blocked,saved,
     trace(e);endStroke();
     if(map.current.hasPointerCapture(e.pointerId))map.current.releasePointerCapture(e.pointerId);
     if(gathered.current.length)startMusicIfNew();
-    // Audio is unlocked by the final release itself, including on iOS.
-    if(gathered.current.length===3)enter();
   }
   const route=lights.map(i=>points[i]);
   if(complete)route.push([209,123]);
@@ -129,20 +126,16 @@ export default function StarlightPrelude({leaving,onEnter,moonRef,blocked,saved,
               const r=e.currentTarget.getBoundingClientRect();
                collect(i,e.detail?e.clientX:r.x+r.width/2,e.detail?e.clientY:r.y+r.height/2);
               startMusicIfNew();
-              if(gathered.current.length===3)enter();
             }}>
             <span className="quest-star-ring"/><Star size={21}/>
           </button>)}
         </div>
-        <p className="quest-instruction">{complete?C.prologue.ready:C.prologue.instruction}</p>
       </div>
       <div className="prelude-receipt">
         <div className="quest-tally" aria-live="polite" aria-atomic="true">
           <span className="tally-marks" aria-hidden="true">{points.map((_,i)=><i key={i} className={i<lights.length?"lit":""}/>)}</span>
           <span>{lights.length} / {points.length} {C.prologue.gathered}</span>
         </div>
-        {saved&&<div className="return-bookmark"><small>{C.savedPlace.local}</small><button className="subtle-button" onClick={onResume}>
-          {saved.act===3?C.savedPlace.letter:saved.card?C.savedPlace.card:C.savedPlace.continue}</button></div>}
         <p className="route-invitation">{C.journeyBar.hint}</p>
       </div>
     </div>

@@ -188,13 +188,13 @@ test("a long personal letter keeps its paragraphs and reading position",async({p
     await expect(page.locator(".letter-writing")).toHaveText(ink);
     await btn(C.ui.close).click();await expect(opener).toBeFocused();
     await opener.click();await expect.poll(passage).toBe(place);
-    await page.reload();
-    await btn(C.savedPlace.letter).click();
-    await expect.poll(passage).toBe(place);
     await paper.evaluate(el=>el.scrollTop=el.scrollHeight);
     await expect(reader.locator(".letter-signature")).toBeInViewport();
     await page.keyboard.press("Escape");await expect(opener).toBeVisible();
     await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow","4");
+    await page.reload();
+    await expect(btn(C.savedPlace.letter)).toHaveCount(0);
+    await expect(btn(C.prologue.skip)).toBeVisible();
   }finally{await server.close();}
 });
 

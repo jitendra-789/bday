@@ -35,7 +35,9 @@ test("a complete birthday journey, including all four discoveries and the saved 
   for(const i of [2,1,3]){
     const star=button(`${C.prologue.gather} ${i}`);
     if(isMobile)await star.tap();else await star.click();
+    await expect(star).toHaveAttribute("aria-pressed","true");
   }
+  await button(C.prologue.skip).click();
   await setControls(page);
   await page.getByRole("switch",{name:C.journeyBar.auto}).uncheck();
   await button(C.theatre.moonAction).click();
@@ -189,6 +191,8 @@ test("objects carry the story: hold, untie, unfold and release; the map restores
     if(!i)await page.mouse.down();
   }
   await page.mouse.up();
+  for(const star of starButtons)await expect(star).toHaveAttribute("aria-pressed","true");
+  await button(C.prologue.skip).click();
   const stage=page.getByRole("region",{name:C.theatre.label});
   await expect(stage).toBeVisible();
   await setControls(page);
@@ -298,7 +302,7 @@ test("one star gathers every flower, unfolds every photograph and reads the full
       };
       new MutationObserver(record).observe(document.querySelector("#root"),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["inert","hidden","src"]});
     });
-    await page.getByRole("button",{name:`${C.prologue.gather} 1`,exact:true}).click();
+    await page.getByRole("button",{name:C.prologue.skip,exact:true}).click();
     for(let step=0;step<55;step++){
       if(await page.getByRole("article",{name:C.finale.openCard}).count())break;
       await page.clock.runFor(8000);

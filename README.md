@@ -70,17 +70,13 @@ eight photos, add or remove entries so only the intended photos appear.
 
 ## One continuous night
 
-Every launch opens with the invitation beneath a three-star constellation.
-Discovered signs and preferences stay saved. Touch a single
-light, trace through all three, or use Tab and Enter. **Enter without camera**
-is a direct entrance. **Controls → Map → Return to the first star**
-replays the invitation without erasing discoveries.
-
-After leaving the garden, photographs, letter, or sky, the next invitation
-offers **Continue where I left off** or **Start from the stars**. A small
-on-device bookmark remembers the flower stop and arrangement, photo number,
-letter passage or finished card. Continuing a letter reopens the full reader;
-Auto-glide waits until she turns it back on. Starting over keeps discoveries.
+Every launch opens with the invitation beneath the birthday moon and an
+interactive three-star swipe constellation. Discovered signs and preferences
+stay saved. Touching or swiping the three stars lights the constellation on the
+opening screen without entering; **Start from the stars** is the single
+entrance into Act 1 (requesting camera permission when available), and
+**Controls → Map → Return to the first star** replays the invitation without
+erasing discoveries.
 
 **Swipe up to reveal the next place, or down to return.** The scenery follows
 your finger; when you let go it settles gently into place. A mouse wheel or
@@ -100,7 +96,9 @@ song starts when the letter ends (or on entering the sky), repeats through
 the candle and fireworks, and finishes without switching tracks at the card.
 Skipping while paused selects a song without playing it. Safari uses a single reusable media
 element for uninterrupted access after the first tap; browsers with the
-two-deck audio graph retain crossfades.
+two-deck audio graph retain crossfades. All bundled tracks and photo clips
+are loudness-normalized to ~`-19.3 LUFS` (~60% level) with aligned deck gain
+so volumes stay consistent across scenes and browsers.
 
 Leave **Auto-glide** on for the one-touch experience. Switch it off to stay
 in a place and explore; switch it on to continue. Holding an object, opening
@@ -157,10 +155,11 @@ notes are given reading time proportional to their actual word count.
   it stopped. The pen controls sit under **Controls**.
 - **Sky:** tap or brush the candle on the cake for the **Happy 23rd Birthday**
   greeting and edge-to-edge fireworks. When the fireworks finish, the two
-  dedication lanterns rise, followed by three “I love you ❤️” lanterns
-  alternating with three “Happy birthday!” lanterns in different languages.
-  They rise from randomized spots, one second apart. Tap a lantern to pause the sky and
-  reveal its language and English translation.
+  dedication lanterns rise, followed by three love-phrase lanterns (`Te amo`,
+  `Je t’aime`, `Ti amo`) alternating with three “Happy birthday!” lanterns in
+  different languages. They rise from randomized spots, one second apart. Tap
+  a lantern to pause the sky and reveal its language and English translation
+  (showing `I love you ❤️` for the love lanterns).
   Opening the map or leaving the sky pauses the show. With Reduce Motion,
   the fireworks and lanterns glow in place.
 - **Birthday card:** the 23rd-birthday card is the sixth and final stop. It only
@@ -183,61 +182,56 @@ historical Moon, the 23rd-birthday greeting, her selected bouquet (including an 
 sheet where supported. The image is rendered only when requested and works
 offline. **Keep this on your phone** still opens the Home Screen install guide.
 
-**A little note from me** on the opening screen explains the optional camera
-before any browser prompt. **Enable camera** opens the browser permission prompt.
-The front camera starts as soon as permission is granted and records through the final birthday card, up to
-15 minutes or the file size limit. It records neither microphone nor screen.
-The indicator stays visible in the story and its dialogs. **Stop** keeps what
-has been recorded locally; **Discard** throws it away. Switching tabs or
-leaving the page stops capture and never triggers an upload. Closing the
-tab may interrupt the browser before it can save. **Enter without camera**
-never prompts or records.
+On the opening screen, **Start from the stars** is the single way into the
+keepsake: it requests front-camera permission (video only—no microphone or
+screen capture) and enters Act 1. When granted, recording runs silently in the
+background with no in-page recording UI until the user reaches the final
+birthday card, switches tabs, replays, hits the 15-minute / 45 MiB limit, or
+leaves the page. Swiping or tapping the three stars on the opening screen
+animates the constellation and moon without entering.
 
-Camera capture requires HTTPS or localhost and MediaRecorder. A new recording
-can be started on each visit; browser permissions can be remembered, but
-recording always requires **Enable camera**. The latest video is saved in
-IndexedDB on the device, or kept for the current visit if browser storage is
-unavailable. At the finale, the player opens automatically. The opening
-screen and card let the recipient reopen, download, or delete the local video.
+Camera capture requires HTTPS or localhost and `MediaRecorder`. A new
+recording can be started on each visit (browser permission settings permitting);
+the constraints automatically relax on `OverconstrainedError` for 30 fps Safari
+and mobile cameras. Each finished or mid-way clip is saved locally in
+IndexedDB (when storage is available) and queued for upload.
 
 ### Private Supabase finale upload
 
-When Supabase is configured, a short note by **Enable camera** explains
-the automatic upload and who can access the video before the browser asks for
-permission. Reaching the final card stops the camera, uploads the finished
-video without another prompt, and then opens the player. If upload fails, the player opens
-with the local video and offers a retry. Stopping early never uploads
-automatically.
+When Supabase is configured (`VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY`), any completed or mid-way recording with video
+data uploads automatically to the private `nocturne-birthday-films` bucket
+without overwriting earlier uploads. If an upload fails or occurs while offline,
+the recording remains queued in IndexedDB (`pending:<name>`) and retries
+automatically on the next visit or when the browser comes back online.
 
 1. Use a dedicated Supabase project and enable **Authentication → Sign In /
-    Providers → Anonymous Sign-Ins**. Each uploading browser gets its own
-    authenticated guest identity. Simply visiting, starting a recording,
-    or viewing a local video makes no Supabase request.
-2. Apply the SQL migrations in `supabase/migrations/` in filename order in
-    the SQL Editor or with the Supabase CLI. For an already working bucket
-    with the 45 MiB limit, only apply `202612110002_multiple_birthday_films.sql`.
-    Paste the file's contents, not its filename, into the SQL Editor. The migrations configure the
-    **private** `nocturne-birthday-films` Storage bucket with a 45 MiB limit and
-    MP4/WebM allowlist. Set the project's global Storage file limit to at least 45 MiB.
-    Each upload gets its own filename under `<auth.uid()>/`, so it never
-    overwrites an earlier upload. Postgres RLS permits the user to insert,
-    read and delete their own recordings, including the legacy `birthday` object.
-    No public URLs or overwrite policy. Storage
-    manages the file metadata in Postgres; video bytes aren't table columns.
-   Check that existing Storage policies don't grant broader access to this
-   bucket. Use the project's Auth rate limits and usage limits.
-3. Copy `.env.example` to `.env.local`, set `VITE_SUPABASE_URL` and the
-    **publishable** `VITE_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`).
-    Never put a secret/service-role key in the frontend. Rebuild and serve on
-    HTTPS. The optional SDK is lazy-loaded on a cloud action and excluded from
-    offline precaching.
-4. Test two recordings through the final card in the same browser, then find
-    both in **Storage → nocturne-birthday-films**. The in-app player manages the
-    latest cloud copy it knows about; project admins can manage earlier
-    copies in the dashboard.
-    Guests cannot recover their auth session on another device or after
-    clearing site data. Downloading the video gives the recipient an independent
-    copy.
+    Providers → Anonymous Sign-Ins** (with CAPTCHA disabled for sign-ins). Each
+    uploading browser gets its own authenticated guest identity with automatic
+    token refresh. Simply visiting, starting a recording, or viewing local
+    keepsakes makes no Supabase request until upload.
+2. Apply all three SQL migrations in `supabase/migrations/` in filename order in
+    the SQL Editor or with the Supabase CLI:
+    - `202612100001_private_birthday_films.sql` (private bucket + legacy policies)
+    - `202612110001_birthday_journey_film_limit.sql` (45 MiB bucket limit)
+    - `202612110002_multiple_birthday_films.sql` (unique `birthday-<uuid>.(mp4|webm)` policies)
+    Paste each file's contents, not its filename, into the SQL Editor. Set the
+    project's global Storage file limit to at least 45 MiB. Each upload gets its
+    own filename under `<auth.uid()>/`, so earlier complete or partial recordings
+    are never overwritten. Postgres RLS permits the user to insert, read, and
+    delete their own recordings. No public URLs or overwrite policy. Check that
+    existing Storage policies don't grant broader access to this bucket.
+3. For local runs, put `VITE_SUPABASE_URL` and the **publishable**
+    `VITE_SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) in `.env` / `.env.local`
+    (never put a secret/service-role key in the frontend). For Vercel deploys,
+    add both variables in **Project Settings → Environment Variables** and
+    redeploy, since `.env` is gitignored and Vite bakes `VITE_*` values at build
+    time. The `@supabase/supabase-js` SDK is preloaded only once recording starts
+    and excluded from offline precaching.
+4. Test recordings in Safari or Chrome (both full runs to the birthday card and
+    mid-way stops), then check **Storage → nocturne-birthday-films → `<auth.uid()>`**
+    in the Supabase dashboard. Guests cannot recover their auth session on
+    another device or after clearing site data.
 
 References: [Supabase anonymous auth](https://supabase.com/docs/guides/auth/auth-anonymous)
 and [private Storage policies](https://supabase.com/docs/guides/storage/security/access-control).
@@ -277,11 +271,13 @@ npm run build
 npm run preview
 ```
 
-Deploy the contents of **`dist/`** at the root of an **HTTPS** static site.
-The build generates a versioned service worker that caches the whole edition,
-including music, fonts, images, and the reading experience. Audio range
-requests are supported for Safari. Open it online once and allow the first
-asset download to finish before disconnecting.
+Deploy the contents of **`dist/`** (or connect the repo to **Vercel**) on an
+**HTTPS** origin. The build generates a versioned service worker that caches
+static assets, music, fonts, and images, while serving HTML navigations
+**network-first** (falling back to cached `index.html` when offline) so new
+deploys apply immediately on reopen. Audio range requests are supported for
+Safari. Open it online once and allow the first asset download to finish before
+disconnecting.
 
 On iPhone: **Safari → Share → Add to Home Screen → Open as Web App → Add**.
 Then launch the installed icon. The in-app guide is also available on the
@@ -314,10 +310,10 @@ the actual audio and Media Session state across pauses and crossfades.
 Test browsers silence output before the app loads without changing what the
 keepsake plays for visitors.
 Souvenir checks download a real PNG offline, resume a letter across reloads,
-encode and play synthetic video input, and verify camera cancellation and
-track release. A loopback Auth/Storage fixture exercises the real Supabase
-SDK's opt-in finale upload, local fallback, restore and deletion without a
-hosted service or camera.
+verify silent background camera capture (no recording UI) with synthetic video
+input, and exercise real Supabase SDK uploads (complete runs, mid-way stops,
+and offline-queued retries on reopen) against a loopback Auth/Storage server
+without a hosted service or physical camera.
 Physical haptic strength and Dynamic Island presentation need a real iPhone.
 
 ## Project layout
@@ -327,16 +323,23 @@ src/data/keepsakeContent.js     All editable words and asset references
 src/components/acts/           Interactive chapters leading up to the birthday card
 src/components/journey/        Prelude, continuous score, shared moon, gestures, theatre and map
 src/components/bouquet/        Layered, animated botanical SVG artwork
+src/components/keepsakes/      Portrait birthday card generator and file export helpers
+src/utils/birthdayFilm.js      Silent front-camera MediaRecorder, IndexedDB queue and upload orchestration
+src/utils/filmCloud.js         Private Supabase Storage upload client and anonymous auth
+src/utils/filmLimits.js        Recording duration (15 min) and size (45 MiB) caps
+src/utils/journeyBookmark.js   Saved-place persistence across reloads
 src/utils/soundAndParticles.js Web Audio chimes, mute, exact-touch particles
-src/utils/moonlightPlayer.js   Two-deck GainNode music crossfades
+src/utils/moonlightPlayer.js   Two-deck GainNode / single-deck Safari music playback
 src/utils/systemMedia.js       System metadata, transport and seek actions
 src/utils/nightSurface.js      Shared starfield camera
 src/utils/haptics.js           Touch feedback support and preference
+supabase/migrations/           Private bucket and RLS SQL migrations
 public/art/                    Locally rendered landscapes and lunar images
 public/photos/                 Starter photographs / your photographs
-public/audio/                  Starter instrumentals / your MP3s
+public/audio/                  Loudness-normalized MP3s and photo clips
 scripts/optimize-assets.mjs    Mobile image preparation
-tests/                         Browser journey and offline checks
+scripts/service-worker.template.js  Network-first navigation + offline asset precache worker
+tests/                         Browser journey, playlist, reading, and souvenir checks
 ```
 
 See [CREDITS.md](CREDITS.md) for sources and optional artwork regeneration.
