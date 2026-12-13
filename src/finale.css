@@ -13,7 +13,7 @@
 .lantern-greeting{padding:clamp(12px,6cqh,54px) clamp(10px,4cqw,28px) 0;animation:greeting-in .58s ease both}
 .lantern-greeting h2{margin:0;color:#f7dfb2;font:italic 500 clamp(34px,11cqw,74px)/1 var(--serif);letter-spacing:-.04em;text-wrap:balance;text-shadow:0 2px 22px #5a354b}
 .lantern-greeting .ornament{margin:clamp(7px,1.8cqh,16px) auto}
-.lantern-greeting p{margin:0 auto;max-width:30ch;color:#f2e0d5;font:italic 500 clamp(18px,5.7cqw,28px)/1.22 var(--serif);text-wrap:balance}
+.lantern-greeting p{margin:0 auto;max-width:36ch;color:#f2e0d5;font:italic 500 clamp(17px,4.9cqw,25px)/1.22 var(--serif);text-wrap:balance}
 @keyframes greeting-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .lantern-flight{position:relative;min-width:0;container-type:size}
 .lantern-lights{position:absolute;inset:0}
@@ -75,7 +75,7 @@
   .lantern-greeting{padding-top:3px}
   .lantern-greeting .ornament{margin:3px auto}
   .lantern-greeting h2{font-size:clamp(32px,7.6cqh,43px)}
-  .lantern-greeting p{font-size:19px}
+  .lantern-greeting p{font-size:17px}
   .lantern-footer{padding-block:0}
   .lantern-translation{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"meta action" "phrase action" "english action";
     align-items:center;column-gap:10px;width:min(calc(100% - 24px),485px);padding:7px 12px}

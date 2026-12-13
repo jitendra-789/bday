@@ -531,7 +531,7 @@ test("the full-screen fireworks and dedication lead into six staggered message l
   const {lines,phrases,quietFireworksDuration,hold,dedicationStagger,drift}=C.celebration;
   const messageLights=sky.locator(".dedication-lantern:not(.dedication-light)");
   await expect(messageLights).toHaveCount(6);
-  expect(phrases.filter(({text,english})=>text.endsWith("❤️")&&english==="I love you ❤️")).toHaveLength(3);
+  expect(phrases.filter(({text,english})=>!text.includes("❤️")&&english==="I love you ❤️")).toHaveLength(3);
   expect(phrases.filter(({text,english})=>!text.includes("❤️")&&english==="Happy birthday!")).toHaveLength(3);
   const firstRelease=(quietFireworksDuration+hold+(lines.length-1)*dedicationStagger+drift)*1000;
   await page.clock.runFor(Math.round(firstRelease)-6700+250);

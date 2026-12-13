@@ -176,7 +176,7 @@ const keepsakeContent = {
   },
   celebration: {
     greeting: birthdayGreeting,
-    tagline: "Of all the stars in the sky, you’re the one I’d wish for.",
+    tagline: "Out of all the stars in the sky, you are the one I’ll always choose, and you are my Moon 🫶🏻",
     label: "Birthday lantern sky",
     hint: "Tap a lantern to hold it and read it in English.",
     pause: "Pause lanterns",
@@ -188,11 +188,11 @@ const keepsakeContent = {
     fireworksDuration: 11.5,
     quietFireworksDuration: 4.8,
     phrases: [
-      {lang:"es",language:"Spanish",text:"Te amo ❤️",english:"I love you ❤️"},
+      {lang:"es",language:"Spanish",text:"Te amo",english:"I love you ❤️"},
       {lang:"de",language:"German",text:"Alles Gute zum Geburtstag!",english:"Happy birthday!"},
-      {lang:"fr",language:"French",text:"Je t’aime ❤️",english:"I love you ❤️"},
+      {lang:"fr",language:"French",text:"Je t’aime",english:"I love you ❤️"},
       {lang:"id",language:"Indonesian",text:"Selamat ulang tahun!",english:"Happy birthday!"},
-      {lang:"it",language:"Italian",text:"Ti amo ❤️",english:"I love you ❤️"},
+      {lang:"it",language:"Italian",text:"Ti amo",english:"I love you ❤️"},
       {lang:"zh",language:"Mandarin",text:"生日快乐！",english:"Happy birthday!"},
     ],
     // The English dedication has the sky to itself before the other lanterns.

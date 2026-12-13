@@ -84,7 +84,7 @@ function began(slot,token){
     slot.started=true;
     const others=slots.filter(s=>s!==slot&&!s.element.paused);
     const fade=slot.fade;
-    ramp(slot,.68,others.length?fade:.16);
+    ramp(slot,1,others.length?fade:.16);
     for(const other of others)ramp(other,0,fade);
     clearTimeout(fadeTimer);
     if(others.length)fadeTimer=setTimeout(()=>{

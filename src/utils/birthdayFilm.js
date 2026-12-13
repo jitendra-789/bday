@@ -1,9 +1,9 @@
 import {readLocal,writeLocal} from "./soundAndParticles";
-import {cloudEnabled,filmCloud,validFilmName} from "./filmCloud";
+import {cloudEnabled,filmCloud,normalizeFilmMime,preloadFilmCloud,validFilmName} from "./filmCloud";
 import {filmLimit,filmMinutes} from "./filmLimits";
 
 const duration=filmMinutes*60000,headroom=2*1024*1024;
-const localKey="nocturne:has-film",cloudKey="nocturne:has-cloud-film";
+const localKey="nocturne:has-film",cloudKey="nocturne:has-cloud-film",pendingKey="nocturne:pending-film",pendingPrefix="pending:";
 export const cameraUnavailable=()=>!window.isSecureContext?"insecure":
   !navigator.mediaDevices?.getUserMedia||!window.MediaRecorder?"unsupported":"";
 function createRecorder(stream,type){
@@ -26,7 +26,7 @@ function localFilm(mode,action){
     request.onerror=request.onblocked=()=>reject(new Error("Film store unavailable"));
     request.onsuccess=()=>{
       const db=request.result,tx=db.transaction("film",mode),op=action(tx.objectStore("film"));
-      tx.oncomplete=()=>{db.close();resolve(op.result);};
+      tx.oncomplete=()=>{db.close();resolve(op?.result);};
       tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||new Error("Film storage failed"));};
     };
   });
@@ -39,20 +39,68 @@ export function createBirthdayFilm(){
   let state={status:hasLocal?"loading":"idle",blob:null,name:"",error:"",temporary:false,
     cloud:storedCloud===true?"birthday":validFilmName(storedCloud)?storedCloud:"",
     cloudAction:"",cloudMessage:"",autoReview:"",ends:0};
-  const listeners=new Set();
-  let session=null,token=0,hydrating=false;
+  const listeners=new Set(),activeUploads=new Set();
+  let session=null,token=0,hydrating=false,flushing=false;
   function change(patch){state={...state,...patch};listeners.forEach(fn=>fn(state));}
   const readyStatus=()=>state.blob?"ready":"idle";
-  async function saveLocal(blob,name){
+  async function saveLocal(blob,name,queueUpload=false){
     try{
       // Some WebKit private stores reject Blob records but accept binary
       const bytes=await blob.arrayBuffer();
-      await localFilm("readwrite",s=>s.put({type:blob.type,bytes,name},"opening"));
+      const record={type:blob.type,bytes,name};
+      await localFilm("readwrite",s=>{
+        s.put(record,"opening");
+        if(queueUpload)s.put(record,`${pendingPrefix}${name}`);
+      });
       writeLocal(localKey,true);
+      if(queueUpload)writeLocal(pendingKey,true);
       change({temporary:false});
     }catch{
       change({temporary:true});
     }
+  }
+  async function uploadRecord(name,blob,pendingStoreKey="",waitForSave=null){
+    if(!cloudEnabled||!navigator.onLine||!validFilmName(name)||activeUploads.has(name)){
+      console.warn("[film] upload skipped:",{name,cloudEnabled,online:navigator.onLine,valid:validFilmName(name),active:activeUploads.has(name)});
+      return false;
+    }
+    activeUploads.add(name);
+    try{
+      try{
+        await filmCloud("upload",name,blob);
+      }catch(err){
+        if(err?.message!=="exists"){
+          console.warn("[film] cloud upload failed:",name,err?.message||err);
+          return false;
+        }
+      }
+      writeLocal(cloudKey,name);
+      if(waitForSave)await waitForSave;
+      if(pendingStoreKey)await localFilm("readwrite",s=>s.delete(pendingStoreKey)).catch(()=>{});
+      change({cloud:name,...(state.name===name?{cloudMessage:"uploaded"}:{})});
+      return true;
+    }finally{activeUploads.delete(name);}
+  }
+  async function flushPending(){
+    if(!cloudEnabled||!navigator.onLine||flushing)return;
+    flushing=true;
+    try{
+      const keys=await localFilm("readonly",s=>s.getAllKeys()).catch(()=>[]);
+      const pending=(keys||[]).filter(k=>typeof k==="string"&&k.startsWith(pendingPrefix));
+      let remaining=pending.length;
+      for(const key of pending){
+        const record=await localFilm("readonly",s=>s.get(key)).catch(()=>null);
+        const blob=record?.bytes instanceof ArrayBuffer?new Blob([record.bytes],{type:record.type}):record;
+        const name=validFilmName(record?.name)?record.name:key.slice(pendingPrefix.length);
+        if(!blob?.size||!validFilmName(name)){
+          await localFilm("readwrite",s=>s.delete(key)).catch(()=>{});
+          remaining--;
+          continue;
+        }
+        if(await uploadRecord(name,blob,key))remaining--;
+      }
+      writeLocal(pendingKey,remaining>0);
+    }finally{flushing=false;}
   }
   async function syncCloud(action){
     if(state.cloudAction||!["idle","ready"].includes(state.status))return;
@@ -63,10 +111,12 @@ export function createBirthdayFilm(){
       const blob=await filmCloud(action,name,state.blob);
       const cloud=action==="remove"?"":name;
       writeLocal(cloudKey,cloud||false);
+      if(action==="upload")await localFilm("readwrite",s=>s.delete(`${pendingPrefix}${name}`)).catch(()=>{});
       if(blob)await saveLocal(blob,name);
       change({cloud,cloudMessage:{upload:"uploaded",restore:"restored",remove:"removed"}[action],
         ...(blob?{blob,name,status:"ready"}:{})});
     }catch(err){
+      if(action==="upload"&&err?.message==="exists")await localFilm("readwrite",s=>s.delete(`${pendingPrefix}${name}`)).catch(()=>{});
       console.warn("[film] cloud sync failed:",action,err?.message||err);
       change({cloudMessage:["exists","noBackup"].includes(err?.message)?err.message:"cloudError"});
     }finally{change({cloudAction:""});}
@@ -103,37 +153,50 @@ export function createBirthdayFilm(){
       session=s;
       rec.ondataavailable=e=>{
         if(!e.data?.size||s.failed||s.reason==="discard")return;
+        if(s.size+e.data.size>filmLimit){
+          if(!s.chunks.length)s.failed=true;
+          stop("limit");
+          return;
+        }
         s.size+=e.data.size;
-        if(s.size>filmLimit){s.failed=true;s.chunks=[];stop("limit");return;}
         s.chunks.push(e.data);
         if(s.size>=filmLimit-headroom)stop("limit");
       };
-      rec.onerror=()=>{s.failed=true;stop();};
+      rec.onerror=e=>{console.warn("[film] recorder error:",e?.error?.name||e?.name||"Error",e?.error?.message||"");s.failed=true;stop();};
       track.addEventListener("ended",()=>{if(session===s)stop();},{once:true});
       rec.onstop=async()=>{
         clearTimeout(s.timer);
         s.stream.getTracks().forEach(t=>t.stop());
         if(session===s)session=null;
         if(s.reason==="discard"||s.failed||!s.chunks.length){
+          console.info("[film] stopped without upload:",{reason:s.reason,failed:s.failed,chunks:s.chunks.length});
           s.chunks=[];
           change({status:readyStatus(),ends:0,error:s.reason==="discard"?"":"failed",autoReview:""});
           return;
         }
         change({status:"finishing",ends:0});
-        const mime=(rec.mimeType||s.chunks[0].type||"video/webm").split(";")[0];
+        const mime=normalizeFilmMime(rec.mimeType||s.chunks[0].type)||"video/webm";
         const blob=new Blob(s.chunks,{type:mime});
         const name=`birthday-${crypto.randomUUID()}.${mime==="video/mp4"?"mp4":"webm"}`;
         s.chunks=[];
-        await saveLocal(blob,name);
+        const shouldUpload=upload&&cloudEnabled;
+        console.info("[film] finalized:",{reason:s.reason,name,size:blob.size,mime,shouldUpload});
+        const saved=saveLocal(blob,name,shouldUpload);
+        const uploaded=shouldUpload?uploadRecord(name,blob,`${pendingPrefix}${name}`,saved):Promise.resolve(false);
+        await saved;
         change({status:"ready",blob,name,error:s.reason==="limit"?"limited":""});
-        if(s.reason==="finish"){
-          if(upload&&cloudEnabled)await syncCloud("upload");
-          change({autoReview:"ready"});
+        if(shouldUpload){
+          const ok=await uploaded;
+          if(!ok)writeLocal(pendingKey,true);
+          else void flushPending();
         }
+        if(s.reason==="finish")change({autoReview:"ready"});
       };
       rec.start(1000);
+      if(upload&&cloudEnabled)preloadFilmCloud();
       s.timer=setTimeout(()=>stop("limit"),duration);
       change({status:"recording",ends:Date.now()+duration});
+      console.info("[film] recording started:",{upload:upload&&cloudEnabled,mime:rec.mimeType||type||"default"});
       return true;
     }catch(err){
       console.warn("[film] camera start failed:",err?.name||"Error",err?.message||err);
@@ -151,9 +214,15 @@ export function createBirthdayFilm(){
     s.reason=reason;
     clearTimeout(s.timer);
     change({status:"finishing",ends:0,autoReview:reason==="finish"?"pending":""});
-    try{if(s.rec.state!=="inactive")s.rec.stop();}
-    catch{s.failed=true;session=null;change({status:readyStatus(),error:"failed",autoReview:""});}
-    finally{s.stream.getTracks().forEach(t=>t.stop());}
+    try{
+      if(s.rec.state!=="inactive")s.rec.stop();
+      else s.stream.getTracks().forEach(t=>t.stop());
+    }catch(err){
+      console.warn("[film] stop failed:",err?.name||"Error",err?.message||err);
+      s.failed=true;session=null;
+      s.stream.getTracks().forEach(t=>t.stop());
+      change({status:readyStatus(),error:"failed",autoReview:""});
+    }
   }
   function cancelPending(){
     token++;
@@ -182,11 +251,18 @@ export function createBirthdayFilm(){
         else{writeLocal(localKey,false);change({status:"idle"});}
       }).catch(()=>change({status:"idle",error:"readError"}));
     }
+    if(cloudEnabled&&navigator.onLine&&readLocal(pendingKey,false)===true)void flushPending();
+    const onOnline=()=>{if(readLocal(pendingKey,false)===true)void flushPending();};
     const leave=()=>{if(document.hidden)stop();};
     const onPageHide=()=>stop();
+    window.addEventListener("online",onOnline);
     window.addEventListener("pagehide",onPageHide);
     document.addEventListener("visibilitychange",leave);
-    return()=>{window.removeEventListener("pagehide",onPageHide);document.removeEventListener("visibilitychange",leave);};
+    return()=>{
+      window.removeEventListener("online",onOnline);
+      window.removeEventListener("pagehide",onPageHide);
+      document.removeEventListener("visibilitychange",leave);
+    };
   }
   return {
     snapshot:()=>state,

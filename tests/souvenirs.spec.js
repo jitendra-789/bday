@@ -83,11 +83,10 @@ test("denying camera or using a non-secure context enters normally without camer
   expect(await page.evaluate(()=>cameraTest.requests.length)).toBe(0);
 });
 
-test("a second visit can record and upload a distinct video with the same guest account",async({page,context})=>{
+async function withCloudFixture(run){
   const uid="1e81a04e-128a-467d-aaf8-b1e7ec7bc111",now=Math.floor(Date.now()/1000);
   const token=[{alg:"HS256",typ:"JWT"},{sub:uid,exp:now+3600,iat:now,role:"authenticated"}].map(x=>Buffer.from(JSON.stringify(x)).toString("base64url")).join(".")+".Zml4dHVyZQ";
   const folder=`/storage/v1/object/nocturne-birthday-films/${uid}/`,calls=[],files=new Set();
-  let port;
   const server=webServer(async(req,res)=>{
     const chunks=[];for await(const c of req)chunks.push(c);
     const body=Buffer.concat(chunks);
@@ -111,14 +110,23 @@ test("a second visit can record and upload a distinct video with the same guest 
     res.writeHead(404);res.end();
   });
   await new Promise(r=>server.listen(0,"127.0.0.1",r));
-  port=server.address().port;
+  const port=server.address().port;
   const dev=await viteServer({
     server:{port:0,host:"127.0.0.1",hmr:false},
     define:{"import.meta.env.VITE_SUPABASE_URL":JSON.stringify(`http://127.0.0.1:${port}`),"import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY":JSON.stringify("sb_publishable_test_key")},
   });
   await dev.listen();
   try{
-    const address=dev.resolvedUrls.local[0];
+    await run({address:dev.resolvedUrls.local[0],folder,calls,files});
+  }finally{
+    await dev.close();
+    server.closeAllConnections();
+    await new Promise(r=>server.close(r));
+  }
+}
+
+test("a second visit can record and upload a distinct video with the same guest account",async({page,context})=>{
+  await withCloudFixture(async({address,folder,calls,files})=>{
     const visit=async tab=>{
       await cameraFixture(tab,"record");await tab.emulateMedia({reducedMotion:"reduce"});
       await tab.goto(address);
@@ -131,19 +139,48 @@ test("a second visit can record and upload a distinct video with the same guest 
       await expect(tab.getByRole("dialog")).toHaveCount(0);
     };
     await visit(page);
+    await expect.poll(()=>calls.filter(c=>c.url?.startsWith(folder)&&c.method==="POST").length).toBe(1);
     await page.close();
     const second=await context.newPage();
     await visit(second);
     expect(calls.filter(c=>c.url==="/auth/v1/signup"&&c.method==="POST")).toHaveLength(1);
-    const uploads=calls.filter(c=>c.url?.startsWith(folder)&&c.method==="POST");
-    expect(uploads).toHaveLength(2);expect(files.size).toBe(2);
-    for(const call of uploads){
+    const uploads=()=>calls.filter(c=>c.url?.startsWith(folder)&&c.method==="POST");
+    await expect.poll(()=>uploads().length).toBe(2);expect(files.size).toBe(2);
+    for(const call of uploads()){
       expect(call.url.slice(folder.length)).toMatch(/^birthday-[0-9a-f-]{36}\.(webm|mp4)$/);
       expect(call.size).toBeGreaterThan(100);
     }
-  }finally{
-    await dev.close();
-    server.closeAllConnections();
-    await new Promise(r=>server.close(r));
-  }
+  });
+});
+
+test("mid-way stops upload immediately and offline recordings upload on reopen",async({page,context})=>{
+  await withCloudFixture(async({address,folder,calls,files})=>{
+    const uploads=()=>calls.filter(c=>c.url?.startsWith(folder)&&c.method==="POST");
+    await cameraFixture(page,"record");await page.emulateMedia({reducedMotion:"reduce"});
+    await page.goto(address);
+    await btn(page,C.prologue.skip).click();
+    await page.waitForFunction(()=>cameraTest.frames>=15);
+    await setControls(page);
+    await btn(page,C.theatre.map).click();
+    await btn(page,C.prologue.replay).click();
+    await expect.poll(()=>uploads().length).toBe(1);
+
+    await page.evaluate(()=>{cameraTest.frames=0;});
+    await btn(page,C.prologue.skip).click();
+    await page.waitForFunction(()=>cameraTest.frames>=15);
+    await context.setOffline(true);
+    await setControls(page);
+    await btn(page,C.theatre.map).click();
+    await btn(page,C.prologue.replay).click();
+    await expect.poll(()=>page.evaluate(()=>localStorage.getItem("nocturne:pending-film"))).toBe("true");
+    await expect.poll(()=>uploads().length).toBe(1);
+
+    await page.close();
+    await context.setOffline(false);
+    const reopened=await context.newPage();
+    await reopened.emulateMedia({reducedMotion:"reduce"});
+    await reopened.goto(address);
+    await expect.poll(()=>uploads().length).toBe(2);
+    expect(files.size).toBe(2);
+  });
 });
